@@ -2,10 +2,13 @@ package org.example.pages;
 
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.util.List;
 
 import static org.example.helpers.WebElementUtils.isClickable;
 import static org.example.helpers.WebElementUtils.isElementInViewport;
@@ -24,10 +27,8 @@ public class MainPage {
     private By orderButton = By.xpath(".//button[text()='Оформить заказ']");
     //секция Соберите бургеры
     private By ingredientsSection = By.xpath(".//section[starts-with(@class, 'BurgerIngredients_ingredients')]");
-    //кнопки ингридиентов
-    private By getIngredientButton(String ingredientName) {
-        return By.xpath(String.format(".//span[text()='%s']/..", ingredientName));
-    }
+    //кнопка выбора ингридиентов
+    private By ingredientButton = By.xpath(".//span[text()]/..");
     //разделы ингредиентов
     private By getIngredientSection(String ingredientName) {
         return By.xpath(String.format("//h2[text()='%s']", ingredientName));
@@ -36,16 +37,6 @@ public class MainPage {
     @Step("Нажать кнопку Войти в аккаунт")
     public void clickLoginButton() {
         driver.findElement(loginButton).click();
-    }
-
-    @Step("Нажать кнопку типа ингредиента в конструкторе")
-    public void clickIngredientButton(String ingredientName) {
-        WebElement ingredientButton = driver.findElement(getIngredientButton(ingredientName));
-        if (isClickable(driver, ingredientButton)) {
-            System.out.println("попытка нажать кнопку - " + ingredientName);
-            ingredientButton.click();
-            System.out.println("нажали кнопку - " + ingredientName);
-        } else {System.out.println("НЕ нажали кнопку - " + ingredientName);}
     }
 
     @Step("Проверить загрузку главной страницы без авторизации")
@@ -84,5 +75,20 @@ public class MainPage {
                 ExpectedConditions.visibilityOfElementLocated(getIngredientSection(ingredientName))
         );
         assertTrue(isElementInViewport(driver, ingredientSectionElement));
+    }
+
+    @Step("Нажать кнопку типа ингредиента в конструкторе")
+    public void clickIngredientButton(String ingredientName) {
+        List<WebElement> ingrs = driver.findElement(ingredientsSection).findElements(ingredientButton);
+        WebElement lastIngr = ingrs.get(ingrs.size() - 1);
+        lastIngr.click();
+        if (!lastIngr.getText().equals(ingredientName)) {
+            for (WebElement ingr : ingrs) {
+                if (ingr.getText().equals(ingredientName)) {
+                    ingr.click();
+                    break;
+                }
+            }
+        }
     }
 }

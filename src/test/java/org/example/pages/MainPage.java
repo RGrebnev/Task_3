@@ -31,7 +31,11 @@ public class MainPage {
     private By ingredientButton = By.xpath(".//span[text()]/..");
     //разделы ингредиентов
     private By getIngredientSection(String ingredientName) {
-        return By.xpath(String.format("//h2[text()='%s']", ingredientName));
+        return By.xpath(String.format(".//h2[text()='%s']", ingredientName));
+    }
+    //кнопка ингридиента
+    private By getIngredientButton(String ingredientName) {
+        return By.xpath(String.format(".//span[text()='%s']/..", ingredientName));
     }
 
     @Step("Нажать кнопку Войти в аккаунт")
@@ -69,12 +73,14 @@ public class MainPage {
         assertTrue(ingredientsSectionElement.isDisplayed());
     }
 
-    @Step("Проверить отображение ингредиентов выбранного типа")
+    @Step("Проверить переход на нужную вкладку")
     public void checkIngredientSectionIsPresent(WebDriverWait wait, String ingredientName) {
         WebElement ingredientSectionElement = wait.until(
                 ExpectedConditions.visibilityOfElementLocated(getIngredientSection(ingredientName))
         );
+        WebElement ingredientButtonElement = driver.findElement(getIngredientButton(ingredientName));
         assertTrue(isElementInViewport(driver, ingredientSectionElement));
+        assertTrue(ingredientButtonElement.getAttribute("class").contains("tab_type_current"));
     }
 
     @Step("Нажать кнопку типа ингредиента в конструкторе")
